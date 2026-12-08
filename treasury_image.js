@@ -1,6 +1,6 @@
 const TREASURY_IMAGES = [
-  "treasury/img1.jpg",
-  "treasury/img2.jpg",
-  "https://cdn.jsdelivr.net/gh/USER/REPO@main/treasury/img3.jpg"
+  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhuQmA80YaqJVI0kV8nnvIvMgqWoScfLQIQyRJTPsa_AVgN03jojWbZS_H7oVZ_nx9PUsIn_d9Qb_5cnJ5KmcCkV7Y95cX8Q3m-CpqQUXkbsHLjuuQorMF6bND1V1-bxxfah8-1Kc-DQQe_9Ek5rbdv4alRNZyuLk2xl12AOlt40X0DNXKuTBI4iVixSvZY/s1600/83bfb02fe1b41c3b871bdcd8616b0a97.jpg",
+  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhuQmA80YaqJVI0kV8nnvIvMgqWoScfLQIQyRJTPsa_AVgN03jojWbZS_H7oVZ_nx9PUsIn_d9Qb_5cnJ5KmcCkV7Y95cX8Q3m-CpqQUXkbsHLjuuQorMF6bND1V1-bxxfah8-1Kc-DQQe_9Ek5rbdv4alRNZyuLk2xl12AOlt40X0DNXKuTBI4iVixSvZY/s1600/83bfb02fe1b41c3b871bdcd8616b0a97.jpg",
+  "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhuQmA80YaqJVI0kV8nnvIvMgqWoScfLQIQyRJTPsa_AVgN03jojWbZS_H7oVZ_nx9PUsIn_d9Qb_5cnJ5KmcCkV7Y95cX8Q3m-CpqQUXkbsHLjuuQorMF6bND1V1-bxxfah8-1Kc-DQQe_9Ek5rbdv4alRNZyuLk2xl12AOlt40X0DNXKuTBI4iVixSvZY/s1600/83bfb02fe1b41c3b871bdcd8616b0a97.jpg"
   // ... jitne chahe utne
 ];
