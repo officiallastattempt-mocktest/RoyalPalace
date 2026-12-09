@@ -40,8 +40,44 @@ canvas{display:block;width:100%;height:100%}
 .bar{height:12px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid #d4af37;overflow:hidden}
 #barFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8902a,#f4dc7a);transition:width .25s}
 #pct{display:block;margin-top:6px;font-size:12px;letter-spacing:.08em}
-#openBtn{position:fixed;left:0;top:0;z-index:6;display:none;transform:translate(-50%,-130%);padding:8px 16px;border-radius:999px;border:2px solid #fff4dc;background:linear-gradient(#f4dc7a,#b8902a);color:#2a1606;font:800 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-
+#openBtn,#bookBtn{position:fixed;left:0;top:0;z-index:6;display:none;transform:translate(-50%,-130%);padding:8px 16px;border-radius:999px;border:2px solid #fff4dc;background:linear-gradient(#f4dc7a,#b8902a);color:#2a1606;font:800 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#wishOv{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(12,5,3,.82);opacity:0;transition:opacity .35s}
+#wishOv.on{display:flex}#wishOv.show{opacity:1}
+#wishStage{font-size:4vh}
+#wishX{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 16px);padding:8px 16px;border-radius:999px;border:2px solid #d4af37;background:rgba(40,22,12,.9);color:#fff4dc;font:700 14px system-ui,sans-serif}
+.ptxt{white-space:pre-line;text-align:center;font:600 .9em/1.45 Georgia,serif;color:#4a2a14;opacity:0;transition:opacity .6s}
+.ph{text-align:center;font-size:1.6em;margin-bottom:.3em}
+/* letter */
+.env{position:relative;width:22em;height:13em;perspective:50em;opacity:0;transform:translateY(5em) scale(.5);transition:transform .6s cubic-bezier(.2,.9,.3,1.2),opacity .4s}
+.env.s0{opacity:1;transform:none}
+.env .eb{position:absolute;inset:0;background:#a8801f;border-radius:.4em;box-shadow:0 1em 2.5em rgba(0,0,0,.6);transition:opacity .5s}
+.env .paper{position:absolute;left:1em;right:1em;top:1em;bottom:.6em;z-index:2;background:#fff8e0;border-radius:.3em;padding:1em .8em;display:flex;flex-direction:column;justify-content:center;transition:transform .8s ease;box-shadow:0 0 .6em rgba(0,0,0,.25)}
+.env .ef{position:absolute;inset:0;z-index:3;background:linear-gradient(160deg,#e6c458,#c19a2e);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);transition:opacity .5s}
+.env .flap{position:absolute;left:0;right:0;top:0;height:55%;z-index:4;background:linear-gradient(#d9b548,#bf9628);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .6s ease,opacity .5s}
+.env.s1 .flap{transform:rotateX(180deg)}
+.env.s2 .flap{z-index:1}
+.env.s2 .paper{transform:translateY(-40%)}
+.env.s3 .paper{z-index:6;transform:scale(1.45)}
+.env.s3 .eb,.env.s3 .ef,.env.s3 .flap{opacity:0}
+.env.s3 .ptxt{opacity:1}
+/* book */
+.bk{position:relative;width:28em;height:17em;perspective:70em;opacity:0;transform:translateX(-25%) scale(.5);transition:transform .7s cubic-bezier(.2,.9,.3,1.1),opacity .4s}
+.bk.s0{opacity:1;transform:translateX(-25%)}
+.bk.s1{transform:none;transition:transform 1s ease-in-out}
+.bk .rp,.bk .turn,.bk .cover{position:absolute;top:0;left:50%;width:50%;height:100%}
+.bk .rp{background:#fff8e0;border-radius:0 .4em .4em 0;padding:1.2em 1em;display:flex;flex-direction:column;justify-content:center;box-shadow:0 1em 2.5em rgba(0,0,0,.6)}
+.bk .turn,.bk .cover{transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1s ease-in-out}
+.bk .cover{z-index:3}.bk .turn{z-index:2}
+.bk .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:0 .4em .4em 0}
+.bk .cf{background:linear-gradient(135deg,#6e1423,#9b1226);border:.25em solid #d4af37;color:#f0d36a;font:700 1.3em Georgia,serif}
+.bk .cb,.bk .tb{transform:rotateY(180deg);border-radius:.4em 0 0 .4em}
+.bk .cb{background:#f3e6c4;font-size:2.4em}
+.bk .tf{background:#fff8e0;font-size:2em;color:#d4af37}
+.bk .tb{background:#fff1c9;color:#6e1423;font:700 1.1em Georgia,serif}
+.bk.s1 .cover{transform:rotateY(-180deg)}
+.bk.s2 .cover{z-index:1}
+.bk.s2 .turn{z-index:4;transform:rotateY(-180deg)}
+.bk.s3 .ptxt{opacity:1}
     
 </style>
 </head>
@@ -62,9 +98,11 @@ canvas{display:block;width:100%;height:100%}
 </div>
 <div id="rot"><div class="ic">📱</div><p>Please rotate your phone<br>to landscape mode</p></div>
 <button id="openBtn">🎁 Open</button>
-
+<button id="bookBtn">📖 Open</button>
+<div id="wishOv"><div id="wishStage"></div><button id="wishX">✕ Close</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="treasury_image.js"></script>    
+<script src="treasury_image.js"></script>
+<script src="library_msg.js"></script>
 <script>
 const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -327,18 +365,18 @@ function makeRoom(deg,title,wc,build){
 const wood2=new THREE.MeshStandardMaterial({color:0x3a1e0e,roughness:.5});
 const steel=new THREE.MeshStandardMaterial({color:0xaab2bd,roughness:.35,metalness:.3});
 const ivory=new THREE.MeshStandardMaterial({color:0xf3e8cf,roughness:.8});
-
+const bookRects=[]; let libG=null;
 makeRoom(90,'LIBRARY',0x5a3a24,rm=>{
   const bk=canvasTex(512,256,(g,w,h)=>{
     g.fillStyle='#2a140a'; g.fillRect(0,0,w,h);
     const cols=['#7b1e2e','#1f4e8c','#2f6b4f','#c9a85a','#5a3a24','#6b2d7b'];
-    for(let r=0;r<4;r++){ let x=6; while(x<w-12){ const bw=8+Math.random()*14; g.fillStyle=cols[Math.floor(Math.random()*6)]; g.fillRect(x,r*62+10,bw,50); x+=bw+2; } g.fillStyle='#d4af37'; g.fillRect(0,r*62+60,w,3); }
+    for(let r=0;r<4;r++){ let x=6; while(x<w-12){ const bw=8+Math.random()*14; g.fillStyle=cols[Math.floor(Math.random()*6)]; g.fillRect(x,r*62+10,bw,50); bookRects.push({x:x,y:r*62+10,w:bw}); x+=bw+2; } g.fillStyle='#d4af37'; g.fillRect(0,r*62+60,w,3); }
   });
   for(const sx of [-1,1]){
     rm(B(.5,2.6,5.6),wood2,sx*2.75,1.3,3.5);
     const p=rm(new THREE.PlaneGeometry(5.4,2.4),new THREE.MeshBasicMaterial({map:bk}),sx*2.48,1.3,3.5); p.rotation.y=-sx*Math.PI/2;
   }
-  rm(B(1.8,.1,.9),wood2,0,.85,3.4);
+  libG=rm(B(1.8,.1,.9),wood2,0,.85,3.4).parent;
   for(const x of [-.8,.8]) for(const z of [3.05,3.75]) rm(B(.1,.85,.1),wood2,x,.42,z);
   rm(B(.55,.1,.55),redM,0,.5,4.3); rm(B(.55,.7,.08),redM,0,.9,4.55);
   rm(new THREE.CylinderGeometry(.04,.04,.4,8),gold,.5,1.05,3.4); rm(new THREE.SphereGeometry(.1,8,8),lampM,.5,1.3,3.4);
@@ -1186,6 +1224,98 @@ let treNear=null, confLeft=0; const treV=new THREE.Vector3(), FLOORY=6.02;
 treG.updateMatrixWorld(true);
 giftSpots.forEach(s=>{ const v=treG.localToWorld(new THREE.Vector3(s.lx,s.top+.35,s.lz)); s.wx=v.x; s.wy=v.y; s.wz=v.z; });
 
+
+
+
+
+// ===== LIBRARY: glowing books + wish letter/book =====
+const DEFAULT_WISH='🎉 Many wishes for you! 🎉';
+const libBooks=[]; let libT=0, libNear=null, wishCur=null, wTimers=[], libReady=false;
+const bookBtn=document.getElementById('bookBtn'), wOv=document.getElementById('wishOv'),
+      wStage=document.getElementById('wishStage'), wishX=document.getElementById('wishX');
+const libV=new THREE.Vector3();
+const haloMat=new THREE.MeshBasicMaterial({map:canvasTex(64,64,(g,w,h)=>{ const r=g.createRadialGradient(32,32,2,32,32,32); r.addColorStop(0,'rgba(255,215,100,1)'); r.addColorStop(.45,'rgba(255,190,60,.45)'); r.addColorStop(1,'rgba(255,170,40,0)'); g.fillStyle=r; g.fillRect(0,0,w,h); }),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+const spineMat=new THREE.MeshBasicMaterial({color:0xffd86a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.35,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+
+// messages: file kharab/missing ho to default wish
+function libLoadMsgs(n){
+  let src=[];
+  try{ if(typeof LIBRARY_MSGS!=='undefined'&&Array.isArray(LIBRARY_MSGS)) src=LIBRARY_MSGS.filter(m=>typeof m==='string'&&m.trim()).map(m=>m.trim().slice(0,400)); }catch(e){}
+  for(let i=src.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [src[i],src[j]]=[src[j],src[i]]; }
+  const out=[]; for(let i=0;i<n;i++) out.push(i<src.length?src[i]:DEFAULT_WISH);
+  return out;
+}
+
+// 10 random books par glow
+try{
+  if(libG&&bookRects.length>20){
+    libG.updateMatrixWorld(true);
+    const msgs=libLoadMsgs(10), cand=bookRects.filter(r=>r.w>=10), unit=new THREE.PlaneGeometry(1,1);
+    let tries=0;
+    while(libBooks.length<10&&tries<500){ tries++;
+      const sx=Math.random()<.5?-1:1, r=cand[(Math.random()*cand.length)|0];
+      const ly=1.3+(.5-(r.y+25)/256)*2.4, z=3.5+sx*(((r.x+r.w/2)/512-.5)*5.4);
+      if(libBooks.some(b=>b.sx===sx&&Math.abs(b.lz-z)<.6&&Math.abs(b.ly-ly)<.6)) continue;
+      const grp=new THREE.Group(); grp.position.set(sx*2.455,ly,z); grp.rotation.y=-sx*Math.PI/2; libG.add(grp);
+      const gw=(r.w+2)/512*5.4;
+      const halo=new THREE.Mesh(unit,haloMat); halo.scale.set(gw+.5,.9,1); grp.add(halo);
+      const sp=new THREE.Mesh(unit,spineMat); sp.scale.set(gw,.47,1); sp.position.z=.008; grp.add(sp);
+      const v=libG.localToWorld(new THREE.Vector3(sx*2.455,ly,z));
+      libBooks.push({grp:grp,wx:v.x,wy:v.y,wz:v.z,sx:sx,ly:ly,lz:z,msg:msgs[libBooks.length],done:false});
+    }
+    libReady=libBooks.length>0;
+  }
+}catch(e){ console.warn('library glow skipped',e); }
+
+// letter / book overlay
+const ENV_HTML='<div class="env"><div class="eb"></div><div class="paper"><div class="ph">💌</div><div class="ptxt"></div></div><div class="ef"></div><div class="flap"></div></div>';
+const BOOK_HTML='<div class="bk"><div class="rp"><div class="ph">✨</div><div class="ptxt"></div></div>'+
+  '<div class="turn"><div class="face tf">✦</div><div class="face tb">💛<br>Just for you</div></div>'+
+  '<div class="cover"><div class="face cf"><span style="font-size:2em">♛</span>Royal<br>Wishes</div><div class="face cb">🌹</div></div></div>';
+const later=(fn,ms)=>wTimers.push(setTimeout(fn,ms));
+function openWish(b,style){
+  wishCur=b; bookBtn.style.display='none'; libNear=null;
+  wStage.innerHTML=style?BOOK_HTML:ENV_HTML;
+  const t=wStage.querySelector('.ptxt'), L=b.msg.length;
+  t.textContent=b.msg; t.style.fontSize=L>220?'.62em':(L>120?'.75em':'');
+  wOv.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>wOv.classList.add('show')));
+  const el=wStage.firstChild, go=(c,ms)=>later(()=>el.classList.add(c),ms);
+  if(style){ go('s0',30); go('s1',750); go('s2',2000); go('s3',3100); }
+  else     { go('s0',30); go('s1',800); go('s2',1450); go('s3',2400); }
+}
+function closeWish(){
+  wTimers.forEach(clearTimeout); wTimers=[];
+  wOv.classList.remove('show');
+  setTimeout(()=>{ wOv.classList.remove('on'); wStage.innerHTML=''; },350);
+  if(wishCur){ wishCur.done=true; wishCur.grp.visible=false; wishCur=null; }   // glow band
+}
+wishX.addEventListener('click',closeWish);
+wOv.addEventListener('click',e=>{ if(e.target===wOv) closeWish(); });
+bookBtn.addEventListener('click',()=>{ if(libNear&&!wishCur&&!libNear.done) openWish(libNear,Math.random()<.5?1:0); });
+
+// har frame (halka)
+function libraryTick(dt){
+  if(!libReady) return;
+  libT+=dt; const p=Math.sin(libT*3);
+  haloMat.opacity=.55+.3*p; spineMat.opacity=.3+.2*p;
+  if(wishCur||gy<=2.5){ bookBtn.style.display='none'; libNear=null; return; }
+  let best=null, bd=2.6; const ey=1.7+gy;
+  for(const b of libBooks){ if(b.done) continue; const d=Math.hypot(camPos.x-b.wx,ey-b.wy,camPos.z-b.wz); if(d<bd){ bd=d; best=b; } }
+  if(best){
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    libV.set(best.wx,best.wy+.35,best.wz).project(camera);
+    if(libV.z<1){ bookBtn.style.display='block'; bookBtn.style.left=((libV.x*.5+.5)*innerWidth)+'px'; bookBtn.style.top=((-libV.y*.5+.5)*innerHeight)+'px'; libNear=best; return; }
+  }
+  bookBtn.style.display='none'; libNear=null;
+}
+
+
+
+
+
+
+                                                                                                             
+                                           
 // --- random pick (no repeat across page loads, reset when all used) ---
 function trePick(total,need){
   let used=[]; try{ used=JSON.parse(localStorage.getItem('tre_used')||'[]'); }catch(e){}
@@ -1435,6 +1565,7 @@ function loop(t){
   skyDome.visible=(zone==='garden'||zone==='path');
   skyDome.position.copy(camera.position); skyDome.updateMatrix();
     treasuryTick(dt);
+    libraryTick(dt);
   renderer.render(scene,camera);
   requestAnimationFrame(loop);
 }
