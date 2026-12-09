@@ -113,6 +113,25 @@ addEventListener('error',function(e){
 <script src="library_msg.js"></script>
 <script src="artroom_img.js"></script>
 <script>
+
+
+const LOAD={need:0,n:0,jobs:2,fin:0};   // 2 jobs: treasury + art room
+function loadBar(){
+  const b=document.getElementById('barFill'), t=document.getElementById('pct');
+  const p=LOAD.need?Math.round(LOAD.n/LOAD.need*100):100;
+  if(b) b.style.width=p+'%';
+  if(t) t.textContent='Images load ho rahe hain… '+p+'% ('+LOAD.n+'/'+LOAD.need+')';
+}
+function loadStep(){ LOAD.n++; loadBar(); }
+function showStart(){
+  const lb=document.getElementById('loadBox'), sb=document.getElementById('startBtn');
+  if(lb) lb.style.display='none'; if(sb) sb.style.display='inline-block';
+}
+function loadEnd(){ if(++LOAD.fin>=LOAD.jobs) showStart(); }
+setTimeout(showStart,25000);   // safety: kuch atke to bhi START aa jayega
+
+
+    
 const renderer = new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 document.getElementById('stage').appendChild(renderer.domElement);
@@ -1420,12 +1439,7 @@ function trePick(total,need){
 function treFallback(){ return canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#4a0f1a'; g.fillRect(0,0,w,h); g.strokeStyle='#d4af37'; g.lineWidth=8; g.strokeRect(10,10,w-20,h-20); g.fillStyle='#f0d36a'; g.font='bold 90px Georgia,serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('♛',w/2,h/2); }); }
 
 // --- loader with progress bar ---
-const LOAD={need:0,n:0,jobs:2,fin:0};   // 2 jobs: treasury + art room
-function loadBar(){ const p=LOAD.need?Math.round(LOAD.n/LOAD.need*100):100; barFill.style.width=p+'%'; pctEl.textContent='Images load ho rahe hain… '+p+'% ('+LOAD.n+'/'+LOAD.need+')'; }
-function loadStep(){ LOAD.n++; loadBar(); }
-function showStart(){ loadBox.style.display='none'; startBtn.style.display='inline-block'; }
-function loadEnd(){ if(++LOAD.fin>=LOAD.jobs) showStart(); }
-setTimeout(showStart,25000);   // safety: kuch atke to bhi START aa jayega
+
 function treLoad(done){
   const need=giftSpots.length;
   if(!need||!TRE_LIST.length){ done(); return; }
