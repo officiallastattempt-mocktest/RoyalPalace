@@ -1241,8 +1241,17 @@ const spineMat=new THREE.MeshBasicMaterial({color:0xffd86a,transparent:true,blen
 function libLoadMsgs(n){
   let src=[];
   try{ if(typeof LIBRARY_MSGS!=='undefined'&&Array.isArray(LIBRARY_MSGS)) src=LIBRARY_MSGS.filter(m=>typeof m==='string'&&m.trim()).map(m=>m.trim().slice(0,400)); }catch(e){}
-  for(let i=src.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [src[i],src[j]]=[src[j],src[i]]; }
-  const out=[]; for(let i=0;i<n;i++) out.push(i<src.length?src[i]:DEFAULT_WISH);
+  const sh=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  let used=[]; try{ used=JSON.parse(localStorage.getItem('lib_used')||'[]'); }catch(e){}
+  used=used.filter(m=>src.includes(m));
+  const pick=[]; let pool=sh(src.filter(m=>!used.includes(m)));
+  while(pick.length<n&&src.length){
+    if(!pool.length){ used=[]; pool=sh(src.filter(m=>!pick.includes(m))); if(!pool.length) break; }
+    const m=pool.pop(); pick.push(m); used.push(m);
+  }
+  try{ localStorage.setItem('lib_used',JSON.stringify(used)); }catch(e){}
+  sh(pick);
+  const out=[]; for(let i=0;i<n;i++) out.push(i<pick.length?pick[i]:DEFAULT_WISH);
   return out;
 }
 
