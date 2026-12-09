@@ -101,6 +101,14 @@ canvas{display:block;width:100%;height:100%}
 <button id="bookBtn">📖 Open</button>
 <div id="wishOv"><div id="wishStage"></div><button id="wishX">✕ Close</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+addEventListener('error',function(e){
+  var p=document.getElementById('pct'); if(!p) return;
+  p.style.cssText='display:block;color:#ff9a9a;font-size:11px;max-width:260px;word-break:break-word';
+  p.textContent='⚠ '+e.message+' (line '+e.lineno+':'+e.colno+')';
+});
+</script>    
 <script src="treasury_image.js"></script>
 <script src="library_msg.js"></script>
 <script src="artroom_img.js"></script>
