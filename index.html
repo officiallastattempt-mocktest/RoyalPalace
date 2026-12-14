@@ -40,7 +40,7 @@ canvas{display:block;width:100%;height:100%}
 .bar{height:12px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid #d4af37;overflow:hidden}
 #barFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8902a,#f4dc7a);transition:width .25s}
 #pct{display:block;margin-top:6px;font-size:12px;letter-spacing:.08em}
-#openBtn,#bookBtn,#sitBtn,#swSitBtn{position:fixed;left:0;top:0;z-index:6;display:none;transform:translate(-50%,-130%);padding:8px 16px;border-radius:999px;border:2px solid #fff4dc;background:linear-gradient(#f4dc7a,#b8902a);color:#2a1606;font:800 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#openBtn,#bookBtn,#sitBtn,#swSitBtn,#dSitBtn{position:fixed;left:0;top:0;z-index:6;display:none;transform:translate(-50%,-130%);padding:8px 16px;border-radius:999px;border:2px solid #fff4dc;background:linear-gradient(#f4dc7a,#b8902a);color:#2a1606;font:800 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 #wishOv{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(12,5,3,.82);opacity:0;transition:opacity .35s}
 #wishOv.on{display:flex}#wishOv.show{opacity:1}
 #wishStage{font-size:4vh}
@@ -105,7 +105,19 @@ canvas{display:block;width:100%;height:100%}
 @keyframes tvoff{0%{transform:scale(1,1);filter:brightness(1)}45%{transform:scale(1,.015);filter:brightness(4)}80%{transform:scale(.015,.015);filter:brightness(5)}100%{transform:scale(0,0);filter:brightness(5);opacity:0}}
 #tvFlash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:170px;color:#f0d36a;text-shadow:0 0 40px #d4af37;opacity:0}
 #tvFlash.go{animation:tvflash 1.1s ease-out forwards}
-@keyframes tvflash{0%{opacity:0;transform:scale(.5)}35%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.5)}}    
+@keyframes tvflash{0%{opacity:0;transform:scale(.5)}35%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.5)}}
+
+#menuBtn{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:6;display:none;padding:10px 18px;border-radius:999px;border:2px solid #fff4dc;background:linear-gradient(#f4dc7a,#b8902a);color:#2a1606;font:800 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#menuPanel{position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:8;display:none;width:210px;max-height:68vh;overflow-y:auto;padding:10px;border-radius:18px;background:linear-gradient(#3a0b14,#1c0409);border:2px solid #d4af37;outline:3px double rgba(212,175,55,.35);outline-offset:-8px;color:#f7e7b0;box-shadow:0 10px 30px rgba(0,0,0,.7);-webkit-overflow-scrolling:touch}
+#menuPanel .mh{display:flex;justify-content:space-between;align-items:center;font:700 14px Georgia,serif;letter-spacing:.12em;color:#f0d36a;margin-bottom:8px}
+#menuPanel button{display:block;width:100%;margin:0 0 6px;padding:9px 10px;border-radius:12px;border:1px solid #f0d36a;background:linear-gradient(#5a1220,#34080f);color:#f7e7b0;font:600 13px system-ui,sans-serif;text-align:left}
+#menuPanel button:active{background:linear-gradient(#f4dc7a,#b8902a);color:#2a1606}
+#menuPanel .mh button{display:inline-block;width:auto;margin:0;padding:5px 10px;text-align:center}
+#menuPanel .mcat{margin:8px 0 6px;font:700 12px Georgia,serif;letter-spacing:.14em;color:#f0d36a;text-transform:uppercase}
+#menuPanel #menuClear{text-align:center;margin-top:8px;background:rgba(40,22,12,.9)}
+                                                                                                                  
+
+        
 </style>
 </head>
 <body>
@@ -130,6 +142,13 @@ canvas{display:block;width:100%;height:100%}
 
 <button id="sitBtn">🛋 Sit</button>
     <button id="swSitBtn">💺 Sit</button>
+<button id="dSitBtn">🪑 Sit</button>
+<button id="menuBtn">🍽 Menu</button>
+<div id="menuPanel">
+  <div class="mh"><span>♛ MENU</span><button id="menuX">✕</button></div>
+  <div id="menuList"></div>
+  <button id="menuClear">🧹 Dish hatao</button>
+</div>
 <button id="exitBtn">✕ Exit</button>
 <div id="remote">
   <div class="rl">♛ ROYAL</div>
@@ -156,6 +175,7 @@ addEventListener('error',function(e){
 <script src="treasury_image.js"></script>
 <script src="library_msg.js"></script>
 <script src="artroom_img.js"></script>
+<script src="dining_dishes.js"></script>
 <script>
 
 
@@ -826,9 +846,10 @@ col(15.5,0,.42,2.85);
   for(const q of [-1,1]){ const ux=q<0?4.6:1.4; urn(g,15.2,0,q*7.9,1.5,0x1f4e8c); col(15.2,q*7.9,.7,.7); urn(g,ux,0,q*8.2,1.35,0xf8f8f8); col(ux,q*8.2,.65,.65); }
   chand(7,0); chand(12.5,0); lamp(9,0,.9);
 },{q:-1,title:'ROYAL BATH'});
-
+let diningG=null;
 // DINING HALL (right): long oval table, few designed chairs, lots of free space
 sideRoom(1,0x7b1e2e,plankTex('#4a2a14','rgba(0,0,0,.45)'),(g,rm,col,chand,lamp)=>{
+      diningG=g;
   const T=8, oval=(r,h,m,y,sx,sz)=>{ const me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,56),m); me.scale.set(sx,1,sz); me.position.set(T,y,0); g.add(me); };
   for(const [sx,sz,c,y] of [[3.5,6.3,0xd4af37,.012],[3.35,6.15,0x1c2f5a,.016],[3.1,5.9,0x7b1e2e,.02]]) oval(1,.01,velvet(c),y,sx,sz);
   oval(1,.12,darkW,.98,1.9,4.4); oval(1,.05,gold,.88,1.93,4.43); oval(1,.02,gold,1.05,1.12,3.62); oval(1,.03,velvet(0x7b1e2e),1.062,1.0,3.5);
@@ -1939,7 +1960,103 @@ function swingTick(dt){
   if(plActive) planeStep(dt);
 }
 
+// ===== DINING HALL: kursi par baithna + Royal Menu =====
+const DISH_D=1.8, DISH_S=.7, DISH_Y=1.065;
+const dSitBtn=document.getElementById('dSitBtn'), menuBtn=document.getElementById('menuBtn'),
+      menuPanel=document.getElementById('menuPanel'), menuList=document.getElementById('menuList');
+const MENU_ITEMS=(typeof DINING_MENU!=='undefined'&&Array.isArray(DINING_MENU))?DINING_MENU.filter(m=>m&&typeof m.f==='function'):[];
+let dnMode=0, dnT=0, dnFrom=null, dnTo=null, dnChair=null, dnNear=null, dishCur=null, menuOpen=false, dT=0;
+const dishGone=[], chairs=[];
 
+try{
+  diningG.updateMatrixWorld(true);
+  const T=8, Wd=(x,z)=>diningG.localToWorld(new THREE.Vector3(x,0,z));
+  const addC=(x,z,dx,dz)=>{
+    const p=Wd(x,z), q=Wd(x+dx,z+dz); let ux=q.x-p.x, uz=q.z-p.z; const L=Math.hypot(ux,uz)||1;
+    chairs.push({x:p.x,z:p.z,dx:ux/L,dz:uz/L});
+  };
+  for(const zz of [-2.4,0,2.4]){ const hx=1.9*Math.sqrt(1-(zz/4.4)*(zz/4.4)); addC(T-hx-.6,zz,1,0); addC(T+hx+.6,zz,-1,0); }
+  addC(T,-5.05,0,1); addC(T,5.05,0,-1);
+}catch(e){ console.warn('dining chairs skipped',e); }
+
+function buildMenu(){
+  menuList.innerHTML='';
+  if(!MENU_ITEMS.length){ const d=document.createElement('div'); d.className='mcat'; d.textContent='Menu jald aayega…'; menuList.appendChild(d); return; }
+  let last=null;
+  MENU_ITEMS.forEach((it,i)=>{
+    if(it.c&&it.c!==last){ last=it.c; const h=document.createElement('div'); h.className='mcat'; h.textContent=it.c; menuList.appendChild(h); }
+    const b=document.createElement('button'); b.textContent=(it.e||'🍽')+' '+(it.n||'Dish');
+    b.addEventListener('click',()=>serveDish(i)); menuList.appendChild(b);
+  });
+}
+function openMenu(){ menuOpen=true; menuPanel.style.display='block'; menuBtn.style.display='none'; }
+function closeMenu(){ menuOpen=false; menuPanel.style.display='none'; if(dnMode===2) menuBtn.style.display='block'; }
+function freeDish(g){ g.traverse(o=>{ if(o.isMesh&&o.userData.own) o.geometry.dispose(); }); diningG.remove(g); }
+function removeDish(){ if(dishCur){ dishCur.t=0; dishGone.push(dishCur); dishCur=null; } }
+function serveDish(i){
+  if(!diningG||!dnChair||dnMode!==2) return;
+  let g; try{ g=MENU_ITEMS[i].f(); }catch(e){ console.warn('dish skipped',e); return; }
+  removeDish();                                              // purani dish gayab
+  const p=new THREE.Vector3(dnChair.x+dnChair.dx*DISH_D,DISH_Y,dnChair.z+dnChair.dz*DISH_D); diningG.worldToLocal(p);
+  g.position.copy(p); g.scale.setScalar(.001); g.rotation.y=Math.random()*6.2832; diningG.add(g);
+  dishCur={g:g,t:0};
+}
+buildMenu();
+menuBtn.addEventListener('click',openMenu);
+document.getElementById('menuX').addEventListener('click',closeMenu);
+document.getElementById('menuClear').addEventListener('click',removeDish);
+
+function dnSit(c){
+  if(dnMode!==0||seatMode!==0||swMode!==0) return;
+  mvS.x=0; mvS.y=0; dnChair=c;
+  dnFrom={x:camPos.x,z:camPos.z,yaw:yaw,pitch:pitch,eye:eyeH};
+  dnTo={x:c.x+c.dx*.05,z:c.z+c.dz*.05,yaw:nearestYaw(yaw,Math.atan2(-c.dx,-c.dz)),pitch:-.12,eye:1.28};
+  dnT=0; dnMode=1; dSitBtn.style.display='none';
+  stick1.style.display='none'; lbl1.style.display='none'; exitBtn.style.display='block';
+}
+function dnExit(){
+  if(dnMode!==2) return;
+  closeMenu(); menuBtn.style.display='none'; removeDish();
+  const c=dnChair;
+  dnFrom={x:camPos.x,z:camPos.z,yaw:yaw,pitch:pitch,eye:eyeH};
+  dnTo={x:c.x-c.dx*1.15,z:c.z-c.dz*1.15,yaw:yaw,pitch:0,eye:1.7};
+  dnT=0; dnMode=3; exitBtn.style.display='none';
+}
+dSitBtn.addEventListener('click',()=>{ if(dnNear) dnSit(dnNear); });
+exitBtn.addEventListener('click',()=>{ if(dnMode===2) dnExit(); });
+
+function diningTick(dt){
+  dT+=dt;
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  if(dnMode===1||dnMode===3){
+    dnT=Math.min(1,dnT+dt/.9);
+    const e=dnT<.5?2*dnT*dnT:1-Math.pow(-2*dnT+2,2)/2, k=(a,b)=>a+(b-a)*e;
+    camPos.x=k(dnFrom.x,dnTo.x); camPos.z=k(dnFrom.z,dnTo.z); yaw=k(dnFrom.yaw,dnTo.yaw); pitch=k(dnFrom.pitch,dnTo.pitch); eyeH=k(dnFrom.eye,dnTo.eye);
+    if(dnT>=1){
+      if(dnMode===1){ dnMode=2; openMenu(); }                 // baithte hi menu khulta hai
+      else { dnMode=0; stick1.style.display=''; lbl1.style.display=''; }
+    }
+  }
+  if(dishCur){
+    const d=dishCur;
+    if(d.t<.6){ d.t=Math.min(.6,d.t+dt); const x=d.t/.6-1, e=1+2.70158*x*x*x+1.70158*x*x; d.g.scale.setScalar(Math.max(.001,DISH_S*e)); }   // pop-in
+    d.g.rotation.y+=dt*.25;
+    const fl=d.g.userData.flames||[];
+    for(let i=0;i<fl.length;i++){ const s=1+.16*Math.sin(dT*13+i*2.1)+.08*Math.sin(dT*23+i); fl[i].scale.set(.017,.03*s,.017); }
+  }
+  for(let i=dishGone.length-1;i>=0;i--){                       // purani dish sikud kar gayab
+    const d=dishGone[i]; d.t+=dt; const f=1-d.t/.18;
+    if(f<=0){ freeDish(d.g); dishGone.splice(i,1); } else d.g.scale.setScalar(Math.max(.001,DISH_S*f));
+  }
+  let show=false;
+  if(dnMode===0&&seatMode===0&&swMode===0&&gy<1&&chairs.length){
+    let best=null, bd=1.9;
+    for(const c of chairs){ const d=Math.hypot(camPos.x-c.x,camPos.z-c.z); if(d<bd){ bd=d; best=c; } }
+    if(best){ const s=toScreen(new THREE.Vector3(best.x,1.3,best.z));
+      if(s){ show=true; dnNear=best; dSitBtn.style.display='block'; dSitBtn.style.left=s[0]+'px'; dSitBtn.style.top=s[1]+'px'; } }
+  }
+  if(!show){ dSitBtn.style.display='none'; dnNear=null; }
+}
 
     
                                            
@@ -2182,7 +2299,7 @@ addEventListener('resize',resize); resize();
 let last=performance.now();
 function loop(t){
   const dt=Math.min((t-last)/1000,.05); last=t;
-  if(seatMode===0&&swMode===0){
+    if(seatMode===0&&swMode===0&&dnMode===0){
     const f=-mvS.y*4*dt, s=mvS.x*4*dt;
     camPos.x+=-Math.sin(yaw)*f+Math.cos(yaw)*s;
     camPos.z+=-Math.cos(yaw)*f-Math.sin(yaw)*s;
@@ -2201,6 +2318,7 @@ function loop(t){
     libraryTick(dt);
     guestTick(dt);
     swingTick(dt);
+    diningTick(dt);
   renderer.render(scene,camera);
   requestAnimationFrame(loop);
 }
