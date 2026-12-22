@@ -1990,7 +1990,8 @@ function swingTick(dt){
 const DISH_D=1.8, DISH_S=.7, DISH_Y=1.065;
 const dSitBtn=document.getElementById('dSitBtn'), menuBtn=document.getElementById('menuBtn'),
       menuPanel=document.getElementById('menuPanel'), menuList=document.getElementById('menuList');
-const MENU_ITEMS=(typeof DINING_MENU!=='undefined'&&Array.isArray(DINING_MENU))?DINING_MENU.filter(m=>m&&typeof m.f==='function'):[];
+let MENU_ITEMS=[];
+try{ if(Array.isArray(DINING_MENU)) MENU_ITEMS=DINING_MENU.filter(m=>m&&typeof m.f==='function'); }catch(e){ console.warn('dining_dishes.js nahi mili / kharab hai',e); }
 let dnMode=0, dnT=0, dnFrom=null, dnTo=null, dnChair=null, dnNear=null, dishCur=null, menuOpen=false, dT=0;
 const dishGone=[], chairs=[];
 
