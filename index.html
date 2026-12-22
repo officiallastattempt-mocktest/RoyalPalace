@@ -172,6 +172,32 @@ addEventListener('error',function(e){
   p.textContent='⚠ '+e.message+' (line '+e.lineno+':'+e.colno+')';
 });
 </script>    
+
+
+<script>
+(function(){
+  function show(t){
+    var d=document.getElementById('errBox');
+    if(!d){ d=document.createElement('div'); d.id='errBox';
+      d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:rgba(120,0,0,.92);color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;word-break:break-word;white-space:pre-wrap';
+      (document.body||document.documentElement).appendChild(d); }
+    d.textContent+=t+'\n';
+  }
+  addEventListener('error',function(e){
+    if(e.target&&e.target!==window&&(e.target.src||e.target.href)){ show('⚠ File load nahi hui: '+(e.target.src||e.target.href)); return; }
+    show('⚠ '+e.message+' (line '+e.lineno+':'+e.colno+')');
+  },true);
+  addEventListener('unhandledrejection',function(e){ show('⚠ '+(e.reason&&e.reason.message||e.reason)); });
+})();
+</script>
+
+
+
+
+
+
+
+    
 <script src="treasury_image.js"></script>
 <script src="library_msg.js"></script>
 <script src="artroom_img.js"></script>
