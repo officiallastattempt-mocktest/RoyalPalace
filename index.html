@@ -2458,7 +2458,7 @@ try{
   const bb=bpBuildBalloon(); bpBalG=bb.g; bpFlame=bb.flame; bpBalG.position.set(A_POS.x,.14,A_POS.z); scene.add(bpBalG);
   obsA={x:A_POS.x,z:A_POS.z,r:1.4}; obstacles.push(obsA);
   bpReady=true;
-}bpWarn('balloon park skipped',e);
+}bpWarn('balloon park skipped',e);}
 
 // ---------- chalne ki jagah (garden + rasta + chhota bagicha, aur field) ----------
 function bpNear(p,cx,cz,r){ const dx=p.x-cx, dz=p.z-cz, d=Math.hypot(dx,dz); if(d<=r) return [p.x,p.z,0]; const k=r/d; return [cx+dx*k,cz+dz*k,(d-r)*(d-r)]; }
