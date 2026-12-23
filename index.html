@@ -1273,10 +1273,9 @@ skyDome.userData.nomerge=true; skyDome.frustumCulled=false; skyDome.renderOrder=
   const gLeaf1=gB(0x2f7d32), gLeaf2=gB(0x57a645), gTrunk=gB(0x6b4423), gStone=gB(0xd8cfb8), gStone2=gB(0xbfb49a), gWater=gB(0x7ad0f0), gSoil=gB(0x5a3a22), gWood=gB(0x7a4a22), gGold=gB(0xe3b93c), gLamp=gB(0xfff0b8), gMaroon=gB(0x6e1423);
   const gFl=[0xe63946,0xf4a261,0xffd166,0xf8f8f8,0xe5989b,0xb5179e].map(gB);
   const lawn=gP(new THREE.CircleGeometry(GR,64),new THREE.MeshBasicMaterial({map:lawnTex}),0,.01,0); lawn.rotation.x=-Math.PI/2;
-
-  for(const hs of [[THM+GGAP,EXA-GGAP],[EXA+GGAP,THM+Math.PI*2-GGAP]]){
-    gP(new THREE.CylinderGeometry(GR,GR,4.6,48,1,true,hs[0],hs[1]-hs[0]),new THREE.MeshBasicMaterial({map:hedgeTex,side:THREE.BackSide}),0,2.3,0);
-    gP(new THREE.CylinderGeometry(GR-.03,GR-.03,.7,48,1,true,hs[0],hs[1]-hs[0]),new THREE.MeshBasicMaterial({color:0xcbbf9f,side:THREE.BackSide}),0,.35,0);
+ for(const hs of [[THM+GGAP,EXA-GGAP],[EXA+GGAP,THM+Math.PI*2-GGAP]]){
+    gP(new THREE.CylinderGeometry(GR,GR,4.6,48,1,true,hs[0],hs[1]-hs[0]),new THREE.MeshBasicMaterial({map:hedgeTex,side:THREE.DoubleSide}),0,2.3,0);
+    gP(new THREE.CylinderGeometry(GR-.03,GR-.03,.7,48,1,true,hs[0],hs[1]-hs[0]),new THREE.MeshBasicMaterial({color:0xcbbf9f,side:THREE.DoubleSide}),0,.35,0);
   }
 
 
@@ -2388,7 +2387,12 @@ function bpBuildBalloon(){
   P(bpEnvelope(),new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x222222,side:THREE.DoubleSide}),0,2.8,0);
   return {g:g,flame:flame};
 }
-
+function bpWarn(t,e){
+  console.warn(t,e);
+  let d=document.getElementById('errBox');
+  if(!d){ d=document.createElement('div'); d.id='errBox'; d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:rgba(120,0,0,.92);color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;word-break:break-word;white-space:pre-wrap'; document.body.appendChild(d); }
+  d.textContent+='⚠ '+t+': '+(e&&e.message||e)+'\n';
+}
 // ---------- naya rasta + chhota bagicha ----------
 try{
   bpG=new THREE.Group(); bpG.position.set(GDx,0,GDz); bpG.rotation.y=EXA; scene.add(bpG);      // local z = rasta ki lambai, local x = chaudai
@@ -2402,17 +2406,49 @@ try{
   M(B(6.2,.32,.5),goldM,0,4.6,BP_S0);
   M(B(4.8,1.0,.06),goldM,0,5.3,BP_S0-.18);
   const sgn=M(new THREE.PlaneGeometry(4.6,.9),new THREE.MeshBasicMaterial({map:plaque('🎈 BALLOON PARK')}),0,5.3,BP_S0-.24); sgn.rotation.y=Math.PI;
+
+
+// extColl aur collide ko khud jod do (haath se edit ki zaroorat nahi)
+{
+  const _ext=extColl;
+  extColl=function(p){ if(bpClamp(p)) return; _ext(p); };
+  const _col=collide;
+  collide=function(p,pad){
+    if(zone==='field'){
+      for(const o of obstacles){ if(o.up) continue; const dx=p.x-o.x, dz=p.z-o.z, d=Math.hypot(dx,dz), m=o.r+pad; if(d<m&&d>0){ p.x=o.x+dx/d*m; p.z=o.z+dz/d*m; } }
+      bpClamp(p); return;
+    }
+    _col(p,pad);
+  };
+}
+
+
+
+
+
+
+    
   // rasta
   const len=BP_S1-BP_S0+1.4, mid=(BP_S0+BP_S1)/2+.2;
   const f1=M(new THREE.PlaneGeometry(4.6,len),stoneM,0,.02,mid); f1.rotation.x=-Math.PI/2;
   const f2=M(new THREE.PlaneGeometry(2.2,len),redB,0,.03,mid); f2.rotation.x=-Math.PI/2;
-  for(const s of [-1,1]) M(B(.7,1.3,len),hedgeL,s*2.65,.65,mid);
+  for(const s of [-1,1]) M(B(.7,4.6,len),hedgeL,s*2.65,2.3,mid);
   const lamp=(x,s)=>{ M(new THREE.CylinderGeometry(.05,.07,2.4,8),goldM,x,1.2,s); M(new THREE.SphereGeometry(.2,10,8),lampM2,x,2.55,s); };
-  for(const s of [19,25,30]){ lamp(-3.3,s); lamp(3.3,s); }
+
+  for(const s of [19,25,30]) for(const x of [-2.65,2.65]){ M(new THREE.CylinderGeometry(.05,.07,1.3,8),goldM,x,5.25,s); M(new THREE.SphereGeometry(.22,10,8),lampM2,x,6.05,s); }
+
+                                                
   // chhota bagicha
   const g3=bpGrass.clone(); g3.needsUpdate=true; g3.wrapS=g3.wrapT=THREE.RepeatWrapping; g3.repeat.set(3,3);
   const lawn=M(new THREE.CircleGeometry(BP_RG,40),new THREE.MeshBasicMaterial({map:g3}),0,.015,BP_SC); lawn.rotation.x=-Math.PI/2;
-  M(new THREE.CylinderGeometry(BP_RG,BP_RG,2.2,40,1,true,Math.PI+.3,Math.PI*2-.6),new THREE.MeshLambertMaterial({map:hedgeTex,side:THREE.DoubleSide}),0,1.1,BP_SC);
+
+  M(new THREE.CylinderGeometry(BP_RG,BP_RG,4.6,40,1,true,Math.PI+.3,Math.PI*2-.6),new THREE.MeshLambertMaterial({map:hedgeTex,side:THREE.DoubleSide}),0,2.3,BP_SC);
+  const rim=M(new THREE.RingGeometry(BP_RG-.35,BP_RG+.35,40,1,Math.PI/2+.3,Math.PI*2-.6),new THREE.MeshLambertMaterial({color:0x2f6b2e,side:THREE.DoubleSide}),0,4.6,BP_SC); rim.rotation.x=-Math.PI/2;
+
+
+
+
+    
   const pth=M(new THREE.PlaneGeometry(2.4,5.2),stoneM,0,.025,BP_S1+2.1); pth.rotation.x=-Math.PI/2;
   M(new THREE.CylinderGeometry(3.3,3.4,.14,32),new THREE.MeshLambertMaterial({color:0xf0e6d2}),0,.07,BP_SC);
   const pr=M(new THREE.RingGeometry(3.0,3.2,40),goldM,0,.145,BP_SC); pr.rotation.x=-Math.PI/2;
@@ -2422,12 +2458,12 @@ try{
   const bb=bpBuildBalloon(); bpBalG=bb.g; bpFlame=bb.flame; bpBalG.position.set(A_POS.x,.14,A_POS.z); scene.add(bpBalG);
   obsA={x:A_POS.x,z:A_POS.z,r:1.4}; obstacles.push(obsA);
   bpReady=true;
-}catch(e){ console.warn('balloon park skipped',e); }
+}bpWarn('balloon park skipped',e);
 
 // ---------- chalne ki jagah (garden + rasta + chhota bagicha, aur field) ----------
 function bpNear(p,cx,cz,r){ const dx=p.x-cx, dz=p.z-cz, d=Math.hypot(dx,dz); if(d<=r) return [p.x,p.z,0]; const k=r/d; return [cx+dx*k,cz+dz*k,(d-r)*(d-r)]; }
 function bpClamp(p){
-  if(!bpReady) return false;
+
   if(zone==='field'){
     const dx=p.x-F_POS.x, dz=p.z-F_POS.z, u=Math.min(66,Math.max(-66,dx*FRx+dz*FRz)), w=Math.min(33.5,Math.max(-33.5,dx*FVx+dz*FVz));
     p.x=F_POS.x+FRx*u+FVx*w; p.z=F_POS.z+FRz*u+FVz*w; return true;
@@ -2435,7 +2471,7 @@ function bpClamp(p){
   if(zone!=='garden') return false;
   let best=bpNear(p,GDx,GDz,GR-.8), c=bpNear(p,A_POS.x,A_POS.z,BP_RG-.8);
   if(c[2]<best[2]) best=c;
-  const rx=p.x-GDx, rz=p.z-GDz, s=Math.min(BP_S1+.5,Math.max(BP_S0-2.2,rx*EXD.x+rz*EXD.z)), t=Math.min(2.3,Math.max(-2.3,rx*BP_NX+rz*BP_NZ));
+  const rx=p.x-GDx, rz=p.z-GDz, s=Math.min(BP_SC,Math.max(BP_S0-2.2,rx*EXD.x+rz*EXD.z)), t=Math.min(2.3,Math.max(-2.3,rx*BP_NX+rz*BP_NZ));
   const qx=GDx+EXD.x*s+BP_NX*t, qz=GDz+EXD.z*s+BP_NZ*t, dd=(qx-p.x)*(qx-p.x)+(qz-p.z)*(qz-p.z);
   if(dd<best[2]) best=[qx,qz,dd];
   p.x=best[0]; p.z=best[1]; return true;
@@ -2468,8 +2504,19 @@ function bpWorldInit(){
       const s=Math.random()*330-40, lat=(Math.random()-.5)*300, sp=new THREE.Sprite(cm);
       sp.position.set(A_POS.x+FVx*s+FRx*lat,30+Math.random()*60,A_POS.z+FVz*s+FRz*lat); sp.scale.set(60+Math.random()*60,30+Math.random()*25,1); bpWorldG.add(sp);
     }
-  }catch(e){ console.warn('world skipped',e); }
+  }catch(e){ bpWarn('world skipped',e); }
 }
+
+bpWorldInit();
+
+
+
+
+
+
+
+
+    
 
 // ---------- birthday field (pehli udaan par ek hi baar banta hai) ----------
 function bpFieldTex(){
@@ -2559,7 +2606,7 @@ function bpFieldInit(){
       if(T.near(u,w)||(Math.abs(u)<12&&w>22)||Math.hypot(u+30,w-26)<4.3) return null;
       return [u,-w];
     });
-  }catch(e){ console.warn('field skipped',e); }
+  }catch(e){ bpWarn('field skipped',e); }
 }
 
 // ---------- udaan ----------
